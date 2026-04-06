@@ -1,0 +1,198 @@
+= AsciiDoc Doctor
+:toc:
+:toclevels: 2
+:icons: font
+
+Static analysis for AsciiDoc repositories.
+
+Catch broken includes, invalid cross-references, dead files (and more) before they break your docs.
+
+== Why?
+
+Large AsciiDoc projects tend to degrade over time.
+
+* Broken includes
+* Missing images
+* Dead files
+* Orphan anchors
+* Invalid cross-references
+
+AsciiDoc Doctor helps with detecting these issues early on, locally or in CI.
+
+== Features
+
+* Broken include detection (`include::file.adoc[]`)
+* Dead file detection (never included)
+* Missing image detection (`image::file.png[]`)
+* Orphan anchor detection (`[[anchor]]`)
+* Cross-reference validation
+** `xref:chapter.adoc#anchor[]`
+** `xref:chapter.adoc[]`
+** `xref:#local-anchor[]`
+
+== Installation
+
+Follow these installation steps.
+
+=== Cloning the Repository
+
+[source,bash]
+----
+git clone https://github.com/yourname/asciidoc-doctor.git
+cd asciidoc-doctor
+pip install -e .
+----
+
+=== Verification
+
+[source,bash]
+----
+asciidoc-doctor --help
+----
+
+== Usage
+
+Use Asciidoc-Doctor either locally or in CI.
+
+=== Scanning a Documentation Folder
+
+[source,bash]
+----
+asciidoc-doctor docs/
+----
+
+=== JSON Output for CI
+
+[source,bash]
+----
+asciidoc-doctor docs/ --json
+----
+
+== Example Output
+
+[source,text]
+----
+Scan complete
+
+❌ Errors (2):
+- `docs/api.adoc` → missing include `auth.adoc`
+- `docs/index.adoc` → xref missing anchor login in `auth.adoc`
+
+⚠️ Warnings (3):
+- `docs/legacy.adoc` → dead file
+- `docs/ui.adoc` → orphan anchor old-section
+- `docs/images.adoc` → missing image `diagram.png`
+----
+
+== How It Works
+
+=== File Discovery
+
+Recursively scans all `.adoc` files.
+
+=== Parsing Regex-based
+
+Extracts:
+
+* includes
+* images
+* anchors
+* anchor references
+* xrefs
+
+=== Graph Construction
+
+Builds include relationships between files.
+
+=== Checks
+
+Runs modular validation rules.
+
+== Demo Repository
+
+A demo project is included to showcase issues.
+
+----
+examples/broken-docs/
+├── index.adoc
+├── api.adoc
+├── unused.adoc
+├── chapter.adoc
+└── images/
+----
+
+=== Example Issues
+
+* Missing include
+* Dead file
+* Missing image
+* Invalid xref
+* Orphan anchor
+
+=== Running the Example Files
+
+[source,bash]
+----
+asciidoc-doctor examples/broken-docs/
+----
+
+== CI Integration GitHub Actions
+
+Create:
+
+`.github/workflows/docs-check.yml`
+
+[source,yaml]
+----
+name: Docs Quality Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tool
+        run: pip install -e .
+
+      - name: Run AsciiDoc Doctor
+        run: asciidoc-doctor docs/ --json
+----
+
+== Exit Codes
+
+* `0` → No issues
+* `1` → Warnings
+* `2` → Errors
+
+== Roadmap
+
+* Attribute resolution engine
+* Circular include detection
+* Config file support `.asciidoc-doctor.yml`
+* VS Code extension
+
+== Contributing
+
+PRs welcome.
+
+Focus areas:
+
+* New checks
+* Performance improvements
+* Parser robustness
+
+== License
+
+MIT
